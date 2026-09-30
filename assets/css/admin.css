@@ -31,9 +31,39 @@
 
 .linkpey-actions-row {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: 12px;
 	margin-top: 12px;
+}
+
+#linkpey-test-result {
+	display: block;
+	flex: 1;
+	line-height: 1.6;
+}
+
+.linkpey-test-ok {
+	color: #065f46;
+	font-weight: 600;
+}
+
+.linkpey-test-error {
+	color: #991b1b;
+	font-weight: 600;
+}
+
+.linkpey-test-hint {
+	color: #50575e;
+}
+
+.linkpey-test-technical {
+	display: inline-block;
+	margin-top: 6px;
+	direction: ltr;
+	text-align: left;
+	max-width: 100%;
+	white-space: pre-wrap;
+	word-break: break-word;
 }
 
 .linkpey-clear-form {

@@ -3,7 +3,7 @@
  * Plugin Name:       LinkPey
  * Plugin URI:        https://linkpey.com
  * Description:       Publish WordPress posts to your social channels through the LinkPey API.
- * Version:           1.0.8
+ * Version:           1.0.9
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Mahdi Zolqadr
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'LINKPEY_VERSION', '1.0.8' );
+define( 'LINKPEY_VERSION', '1.0.9' );
 define( 'LINKPEY_PLUGIN_FILE', __FILE__ );
 define( 'LINKPEY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LINKPEY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

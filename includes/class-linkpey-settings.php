@@ -96,9 +96,15 @@ class LinkPey_Settings {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'linkpey_test_connection' ),
 				'i18n'    => array(
-					'testing'  => __( 'در حال تست اتصال…', 'linkpey' ),
-					'success'  => __( 'اتصال برقرار است.', 'linkpey' ),
-					'failed'   => __( 'اتصال برقرار نیست.', 'linkpey' ),
+					'testing'     => __( 'در حال تست اتصال…', 'linkpey' ),
+					'success'     => __( 'اتصال برقرار است.', 'linkpey' ),
+					'failed'      => __( 'اتصال برقرار نیست.', 'linkpey' ),
+					'channels'    => __( 'کانال', 'linkpey' ),
+					'showToken'   => __( 'نمایش', 'linkpey' ),
+					'hideToken'   => __( 'مخفی', 'linkpey' ),
+					'noToken'     => __( 'توکن API خالی است.', 'linkpey' ),
+					'noTokenHint' => __( 'توکن را در کادر بالا وارد کنید.', 'linkpey' ),
+					'ajaxFailed'  => __( 'درخواست AJAX از مرورگر به وردپرس انجام نشد. افزونه امنیتی یا خطای JavaScript را بررسی کنید.', 'linkpey' ),
 				),
 			)
 		);
@@ -109,10 +115,11 @@ class LinkPey_Settings {
 			return;
 		}
 
-		$api_base   = LinkPey::get_api_base_url();
-		$has_token  = LinkPey::has_api_token();
-		$prefix     = LinkPey::get_token_prefix();
-		$clear_flag = isset( $_GET['linkpey_cleared'] ) && '1' === $_GET['linkpey_cleared'];
+		$api_base        = LinkPey::get_api_base_url();
+		$has_token       = LinkPey::has_api_token();
+		$token_value     = $has_token ? LinkPey::get_api_token() : '';
+		$settings_saved  = isset( $_GET['settings-updated'] ) && 'true' === $_GET['settings-updated'];
+		$clear_flag      = isset( $_GET['linkpey_cleared'] ) && '1' === $_GET['linkpey_cleared'];
 
 		if ( isset( $_POST['linkpey_clear_token'] ) && check_admin_referer( 'linkpey_clear_token' ) ) {
 			LinkPey::clear_channels_cache();
@@ -125,6 +132,12 @@ class LinkPey_Settings {
 		?>
 		<div class="wrap linkpey-wrap" dir="rtl">
 			<h1><?php esc_html_e( 'تنظیمات لینک‌پی', 'linkpey' ); ?></h1>
+
+			<?php if ( $settings_saved && $has_token ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'تنظیمات ذخیره شد. توکن API فعال است.', 'linkpey' ); ?></p></div>
+			<?php elseif ( $settings_saved ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'تنظیمات ذخیره شد.', 'linkpey' ); ?></p></div>
+			<?php endif; ?>
 
 			<?php if ( $clear_flag ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'توکن API حذف شد.', 'linkpey' ); ?></p></div>
@@ -152,18 +165,10 @@ class LinkPey_Settings {
 						<tr>
 							<th scope="row"><label for="linkpey_api_token_input"><?php esc_html_e( 'API Token', 'linkpey' ); ?></label></th>
 							<td>
-								<input type="password" class="regular-text ltr" id="linkpey_api_token_input" name="linkpey_api_token_input" value="" autocomplete="new-password" placeholder="<?php echo $has_token ? esc_attr__( 'برای تغییر، توکن جدید وارد کنید', 'linkpey' ) : esc_attr__( 'lp_...', 'linkpey' ); ?>" />
+								<input type="password" class="regular-text ltr" id="linkpey_api_token_input" name="linkpey_api_token_input" value="<?php echo esc_attr( $token_value ); ?>" autocomplete="off" placeholder="<?php echo esc_attr__( 'lp_...', 'linkpey' ); ?>" />
 								<button type="button" class="button linkpey-toggle-token" aria-label="<?php esc_attr_e( 'نمایش توکن', 'linkpey' ); ?>"><?php esc_html_e( 'نمایش', 'linkpey' ); ?></button>
-								<?php if ( $has_token && $prefix ) : ?>
-									<p class="description">
-										<?php
-										printf(
-											/* translators: %s: masked API token prefix */
-											esc_html__( 'توکن فعلی: %s', 'linkpey' ),
-											esc_html( $prefix )
-										);
-										?>
-									</p>
+								<?php if ( $has_token ) : ?>
+									<p class="description"><?php esc_html_e( 'توکن ذخیره شده و در همین کادر نمایش داده می‌شود. برای تغییر، توکن جدید وارد کنید و ذخیره کنید.', 'linkpey' ); ?></p>
 								<?php endif; ?>
 								<p class="description">
 									<?php
@@ -182,7 +187,7 @@ class LinkPey_Settings {
 				</form>
 
 				<div class="linkpey-actions-row">
-					<button type="button" class="button button-secondary" id="linkpey-test-connection" <?php disabled( ! $has_token ); ?>>
+					<button type="button" class="button button-secondary" id="linkpey-test-connection">
 						<?php esc_html_e( 'تست اتصال', 'linkpey' ); ?>
 					</button>
 					<span id="linkpey-test-result" aria-live="polite"></span>

@@ -20,18 +20,41 @@ class LinkPey_Ajax {
 
 		check_ajax_referer( 'linkpey_test_connection', 'nonce' );
 
-		$client   = new LinkPey_Api_Client();
+		$token_input = filter_input( INPUT_POST, 'api_token', FILTER_UNSAFE_RAW );
+		$token_input = is_string( $token_input ) ? trim( wp_unslash( $token_input ) ) : '';
+
+		if ( '' !== $token_input ) {
+			$client = new LinkPey_Api_Client( $token_input );
+		} else {
+			$client = new LinkPey_Api_Client();
+		}
+
+		if ( ! $client->has_token() ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'ابتدا API Token را وارد کنید یا ذخیره کنید.', 'linkpey' ),
+					'hint'    => __( 'توکن را در کادر بالا وارد کرده و «ذخیره تنظیمات» یا «تست اتصال» را بزنید.', 'linkpey' ),
+				)
+			);
+		}
+
 		$response = $client->test_connection();
 
 		if ( is_wp_error( $response ) ) {
+			$error = LinkPey_Api_Client::format_error_for_admin( $response );
 			wp_send_json_error(
-				array( 'message' => LinkPey_Api_Client::map_error_message( $response ) )
+				array(
+					'message'   => $error['message'],
+					'hint'      => $error['hint'],
+					'technical' => $error['technical'],
+					'api_url'   => $client->get_api_base_url(),
+				)
 			);
 		}
 
 		wp_send_json_success(
 			array(
-				'message' => __( 'اتصال برقرار است.', 'linkpey' ),
+				'message' => __( 'اتصال برقرار است؛ درخواست به سرور لینک‌پی رسید.', 'linkpey' ),
 				'count'   => count( $response ),
 			)
 		);
@@ -162,12 +185,17 @@ class LinkPey_Ajax {
 
 			$response = $client->send_to_channel( $platform, $chat_id, $message, $media_files );
 			if ( is_wp_error( $response ) ) {
+				$error_detail = LinkPey_Api_Client::format_error_for_admin( $response );
+				$fail_message = $error_detail['message'];
+				if ( ! empty( $error_detail['hint'] ) ) {
+					$fail_message .= ' ' . $error_detail['hint'];
+				}
 				$results[] = array(
 					'channel'               => $title,
 					'platform'              => $platform,
 					'platform_display_name' => $platform_display,
 					'success'               => false,
-					'message'               => LinkPey_Api_Client::map_error_message( $response ),
+					'message'               => $fail_message,
 				);
 				continue;
 			}

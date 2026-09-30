@@ -4,7 +4,7 @@ Tags: social media, telegram, publishing, share, messaging
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,11 @@ You can preview messages on drafts. The post permalink is only included after th
 3. Send results after publishing to multiple channels
 
 == Changelog ==
+
+= 1.0.9 =
+* Keep saved API token visible in the settings field after save
+* Test connection uses token from the input field and shows detailed outbound/network error hints
+* Clearer messages when the WordPress server cannot reach LinkPey API
 
 = 1.0.8 =
 * Plugin Check compliance: i18n placeholders, nonce/input handling, coding standards
