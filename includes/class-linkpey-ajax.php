@@ -8,6 +8,8 @@ class LinkPey_Ajax {
 
 	public static function init() {
 		add_action( 'wp_ajax_linkpey_test_connection', array( __CLASS__, 'test_connection' ) );
+		add_action( 'wp_ajax_linkpey_run_diagnostic', array( __CLASS__, 'run_diagnostic' ) );
+		add_action( 'wp_ajax_linkpey_transport_probe', array( __CLASS__, 'transport_probe' ) );
 		add_action( 'wp_ajax_linkpey_get_channels', array( __CLASS__, 'get_channels' ) );
 		add_action( 'wp_ajax_linkpey_preview_message', array( __CLASS__, 'preview_message' ) );
 		add_action( 'wp_ajax_linkpey_send_post', array( __CLASS__, 'send_post' ) );
@@ -42,22 +44,77 @@ class LinkPey_Ajax {
 
 		if ( is_wp_error( $response ) ) {
 			$error = LinkPey_Api_Client::format_error_for_admin( $response );
+			$error_data = $response->get_error_data();
 			wp_send_json_error(
 				array(
 					'message'   => $error['message'],
 					'hint'      => $error['hint'],
 					'technical' => $error['technical'],
-					'api_url'   => $client->get_api_base_url(),
+					'api_url'   => is_array( $error_data ) && ! empty( $error_data['url'] ) ? $error_data['url'] : $client->get_api_base_url() . 'channels/',
 				)
 			);
 		}
 
-		wp_send_json_success(
-			array(
-				'message' => __( 'اتصال برقرار است؛ درخواست به سرور لینک‌پی رسید.', 'linkpey' ),
-				'count'   => count( $response ),
-			)
+		$channels = isset( $response['channels'] ) ? $response['channels'] : array();
+		$debug    = isset( $response['debug'] ) ? $response['debug'] : array();
+		$count    = count( $channels );
+
+		$payload = array(
+			'message' => $count > 0
+				? __( 'اتصال با API لینک‌پی برقرار است.', 'linkpey' )
+				: __( 'پاسخ API دریافت شد اما ۰ کانال برگشت.', 'linkpey' ),
+			'count'   => $count,
+			'debug'   => $debug,
 		);
+
+		if ( 0 === $count ) {
+			$payload['warning'] = true;
+			$payload['hint']    = __(
+				'۱) توکن از همان حساب پنل لینک‌پی باشد. ۲) کانال‌ها برای API فعال باشند. ۳) اگر از رایانه با curl کانال می‌بینید ولی اینجا ۰ است، «تشخیص از سرور» را بزنید. ۴) افزونه را فقط با ZIP رسمی آپدیت کنید (نسخه wordpress.org قدیمی است).',
+				'linkpey'
+			);
+		}
+
+		wp_send_json_success( $payload );
+	}
+
+	public static function run_diagnostic() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'دسترسی غیرمجاز.', 'linkpey' ) ), 403 );
+		}
+
+		check_ajax_referer( 'linkpey_run_diagnostic', 'nonce' );
+
+		$token_input = filter_input( INPUT_POST, 'api_token', FILTER_UNSAFE_RAW );
+		$token_input = is_string( $token_input ) ? trim( wp_unslash( $token_input ) ) : '';
+
+		$report = LinkPey_Diagnostic::run( $token_input );
+
+		wp_send_json_success( array( 'report' => $report ) );
+	}
+
+	public static function transport_probe() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'دسترسی غیرمجاز.', 'linkpey' ) ), 403 );
+		}
+
+		check_ajax_referer( 'linkpey_transport_probe', 'nonce' );
+
+		$token_input = filter_input( INPUT_POST, 'api_token', FILTER_UNSAFE_RAW );
+		$token_input = is_string( $token_input ) ? trim( wp_unslash( $token_input ) ) : '';
+
+		$method = filter_input( INPUT_POST, 'transport', FILTER_UNSAFE_RAW );
+		$method = is_string( $method ) ? sanitize_key( wp_unslash( $method ) ) : 'all';
+		if ( '' === $method ) {
+			$method = 'all';
+		}
+
+		$report = LinkPey_Transport_Probe::run( $token_input, $method );
+		if ( isset( $report['error'] ) ) {
+			wp_send_json_error( array( 'message' => $report['error'] ) );
+		}
+
+		wp_send_json_success( array( 'report' => $report ) );
 	}
 
 	public static function get_channels() {

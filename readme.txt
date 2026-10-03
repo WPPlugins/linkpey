@@ -4,7 +4,7 @@ Tags: social media, telegram, publishing, share, messaging
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,30 @@ You can preview messages on drafts. The post permalink is only included after th
 
 == Changelog ==
 
+= 1.1.5 =
+* Reliable API access on hosts where wp_remote fails: automatic PHP cURL fallback (including fake empty [] responses)
+* Remember cURL transport for one week after first successful fallback (faster channel load and send)
+* Admin transport probe buttons (wp_remote vs cURL vs file_get_contents) and server-side diagnostic tools
+* Fix false “connection OK with 0 channels” from older releases; stricter JSON validation
+
+= 1.1.4 =
+* Settings: separate buttons to test wp_remote, cURL, file_get_contents, and plugin default path
+
+= 1.1.3 =
+* cURL fallback when WordPress HTTP API is blocked or returns empty (no LinkPey server change)
+* Clear warning when API returns 0 channels; removed X-LinkPey-Api header requirement
+
+= 1.1.2 =
+* Diagnostic: list pre_http_request callbacks, mu-plugins, direct cURL probe vs wp_remote_request
+
+= 1.1.1 =
+* Admin diagnostic report (no SSH needed) for false-positive connection tests on hosting
+
+= 1.1.0 =
+* Fix false-positive connection test when HTTP 200 non-JSON/empty responses were treated as success
+* Require LinkPey API response signature (X-LinkPey-Api header) for linkpey.com endpoints
+* Show HTTP debug details on successful connection test
+
 = 1.0.9 =
 * Keep saved API token visible in the settings field after save
 * Test connection uses token from the input field and shows detailed outbound/network error hints
@@ -152,6 +176,9 @@ You can preview messages on drafts. The post permalink is only included after th
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.5 =
+Fixes false connection tests on many hosts; uses PHP cURL when WordPress HTTP API is blocked. Update strongly recommended if you see 0 channels.
 
 = 1.0.8 =
 Plugin Check and coding standards fixes for WordPress.org review.

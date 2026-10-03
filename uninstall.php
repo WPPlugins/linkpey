@@ -19,9 +19,11 @@ global $wpdb;
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 $wpdb->query(
 	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
 		$wpdb->esc_like( '_transient_linkpey_channels_' ) . '%',
-		$wpdb->esc_like( '_transient_timeout_linkpey_channels_' ) . '%'
+		$wpdb->esc_like( '_transient_timeout_linkpey_channels_' ) . '%',
+		$wpdb->esc_like( '_transient_linkpey_prefer_curl_' ) . '%',
+		$wpdb->esc_like( '_transient_timeout_linkpey_prefer_curl_' ) . '%'
 	)
 );
 

@@ -95,6 +95,8 @@ class LinkPey_Settings {
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'linkpey_test_connection' ),
+				'diagNonce' => wp_create_nonce( 'linkpey_run_diagnostic' ),
+				'transportNonce' => wp_create_nonce( 'linkpey_transport_probe' ),
 				'i18n'    => array(
 					'testing'     => __( 'در حال تست اتصال…', 'linkpey' ),
 					'success'     => __( 'اتصال برقرار است.', 'linkpey' ),
@@ -105,6 +107,10 @@ class LinkPey_Settings {
 					'noToken'     => __( 'توکن API خالی است.', 'linkpey' ),
 					'noTokenHint' => __( 'توکن را در کادر بالا وارد کنید.', 'linkpey' ),
 					'ajaxFailed'  => __( 'درخواست AJAX از مرورگر به وردپرس انجام نشد. افزونه امنیتی یا خطای JavaScript را بررسی کنید.', 'linkpey' ),
+					'diagnosticRunning' => __( 'در حال اجرای تشخیص از سرور وردپرس…', 'linkpey' ),
+					'diagnosticTitle'   => __( 'گزارش تشخیص (از سرور هاست)', 'linkpey' ),
+					'transportRunning'  => __( 'در حال تست روش ارسال…', 'linkpey' ),
+					'transportPick'     => __( 'یک روش را انتخاب کنید یا «همه» را بزنید.', 'linkpey' ),
 				),
 			)
 		);
@@ -190,7 +196,34 @@ class LinkPey_Settings {
 					<button type="button" class="button button-secondary" id="linkpey-test-connection">
 						<?php esc_html_e( 'تست اتصال', 'linkpey' ); ?>
 					</button>
+					<button type="button" class="button button-secondary" id="linkpey-run-diagnostic">
+						<?php esc_html_e( 'تشخیص از سرور (پیشرفته)', 'linkpey' ); ?>
+					</button>
 					<span id="linkpey-test-result" aria-live="polite"></span>
+				</div>
+				<p class="description"><?php esc_html_e( 'اگر «تست اتصال» سبز شد ولی در لینک‌پی لاگی نمی‌بینید، «تشخیص از سرور» را بزنید و گزارش را برای پشتیبانی بفرستید.', 'linkpey' ); ?></p>
+
+				<div class="linkpey-transport-section">
+					<h2 class="linkpey-subheading"><?php esc_html_e( 'تست روش‌های ارسال درخواست (از سرور هاست)', 'linkpey' ); ?></h2>
+					<p class="description"><?php esc_html_e( 'هر دکمه همان توکن و آدرس API را با یک روش متفاوت به channels/ می‌زند تا ببینید کدام مسیر از هاست شما کار می‌کند.', 'linkpey' ); ?></p>
+					<div class="linkpey-transport-buttons">
+						<?php foreach ( LinkPey_Transport_Probe::method_catalog() as $method_id => $method_meta ) : ?>
+							<button type="button" class="button button-secondary linkpey-transport-btn" data-transport="<?php echo esc_attr( $method_id ); ?>" title="<?php echo esc_attr( $method_meta['description'] ); ?>">
+								<?php echo esc_html( $method_meta['label'] ); ?>
+							</button>
+						<?php endforeach; ?>
+						<button type="button" class="button button-primary linkpey-transport-btn" data-transport="all">
+							<?php esc_html_e( 'تست همه روش‌ها', 'linkpey' ); ?>
+						</button>
+					</div>
+					<div id="linkpey-transport-wrap" class="linkpey-transport-wrap" hidden>
+						<pre id="linkpey-transport-output" class="linkpey-diagnostic-output ltr" aria-live="polite"></pre>
+					</div>
+				</div>
+
+				<div id="linkpey-diagnostic-wrap" class="linkpey-diagnostic-wrap" hidden>
+					<strong><?php esc_html_e( 'گزارش تشخیص', 'linkpey' ); ?></strong>
+					<pre id="linkpey-diagnostic-output" class="linkpey-diagnostic-output ltr" aria-live="polite"></pre>
 				</div>
 
 				<?php if ( $has_token ) : ?>

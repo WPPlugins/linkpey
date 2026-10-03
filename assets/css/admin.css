@@ -47,6 +47,11 @@
 	font-weight: 600;
 }
 
+.linkpey-test-warn {
+	color: #92400e;
+	font-weight: 600;
+}
+
 .linkpey-test-error {
 	color: #991b1b;
 	font-weight: 600;
@@ -54,6 +59,45 @@
 
 .linkpey-test-hint {
 	color: #50575e;
+}
+
+.linkpey-subheading {
+	font-size: 1.05em;
+	margin: 1.5em 0 0.5em;
+}
+
+.linkpey-transport-section {
+	margin-top: 1.25em;
+	padding-top: 1em;
+	border-top: 1px solid #dcdcde;
+}
+
+.linkpey-transport-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0.75em 0;
+}
+
+.linkpey-transport-wrap {
+	margin-top: 0.5em;
+}
+
+.linkpey-diagnostic-wrap {
+	margin-top: 16px;
+}
+
+.linkpey-diagnostic-output {
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	padding: 12px;
+	max-height: 360px;
+	overflow: auto;
+	font-size: 12px;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	word-break: break-word;
 }
 
 .linkpey-test-technical {
